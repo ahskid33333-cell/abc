@@ -497,6 +497,11 @@ declare
   v_closed integer := 0;
   v_ready integer := 0;
 begin
+  -- open registration when the scheduled opening time arrives
+  update events set status = 'REGISTRATION_OPEN', updated_at = now()
+   where status = 'DRAFT' and cancelled_at is null
+     and registration_open_at <= now() and registration_close_at > now();
+
   update events set status = 'REGISTRATION_CLOSED', updated_at = now()
    where status = 'REGISTRATION_OPEN' and registration_close_at <= now();
   get diagnostics v_closed = row_count;
