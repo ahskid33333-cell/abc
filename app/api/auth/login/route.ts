@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
     const norm = normalizeEmail(parsed.data.email);
     rateLimit(`login:${norm}`, 12, 10 * 60 * 1000);
     const user = await authenticatePassword(norm, parsed.data.password);
-    const token = await insertSession(user.id, req.headers.get("user-agent") || undefined);
+    const token = await createSession(user.id, req.headers.get("user-agent") || undefined);
     const res = jsonOk({ user });
     res.cookies.set(SESSION_COOKIE, token, sessionCookieOptions());
     return res;

@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     const existing = await findUserByEmailNormalized(norm);
     if (existing) throw new AppError("EMAIL_TAKEN");
     const user = await insertUser({ name, email, emailNormalized: norm, password: parsed.data.password });
-    const token = await insertSession(user.id, req.headers.get("user-agent") || undefined);
+    const token = await createSession(user.id, req.headers.get("user-agent") || undefined);
     const res = jsonOk({ user });
     res.cookies.set(SESSION_COOKIE, token, sessionCookieOptions());
     return res;
