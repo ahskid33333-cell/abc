@@ -41,6 +41,7 @@ const ERROR_MAP: Record<string, { status: number; message: string }> = {
   EMPTY_MESSAGE: { status: 422, message: "Write something before submitting your letter." },
   NOT_A_PARTICIPANT: { status: 403, message: "You aren't a participant in this event." },
   NOT_ASSIGNED: { status: 409, message: "Recipients haven't been assigned yet." },
+  ASSIGNMENTS_STALE: { status: 409, message: "The organiser is updating assignments after a participant left. Please try again shortly." },
   ALREADY_DELIVERED: { status: 409, message: "The letters have already been delivered." },
   NO_SUBMITTED_MESSAGES: { status: 409, message: "No letters have been submitted yet." },
   NOT_READY_FOR_DELIVERY: { status: 409, message: "This event isn't ready for delivery." },

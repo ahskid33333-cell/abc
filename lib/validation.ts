@@ -47,7 +47,19 @@ export const eventInputSchema = z.object({
 
 export type EventInput = z.infer<typeof eventInputSchema>;
 
-export const eventUpdateSchema = eventInputSchema.partial();
+export const eventUpdateSchema = z.object({
+  name: z.string().trim().min(1, "Give your event a name").max(120).optional(),
+  description: z.string().max(2000).optional(),
+  welcome_message: z.string().max(2000).optional(),
+  registration_open_at: datetimeField.optional(),
+  registration_close_at: datetimeField.optional(),
+  submission_deadline: datetimeField.optional(),
+  delivery_at: datetimeField.optional(),
+  timezone: z.string().min(1).max(80).optional(),
+  identity_reveal_enabled: z.boolean().optional(),
+  min_participants: z.coerce.number().int().min(3).max(200).optional(),
+  max_message_length: z.coerce.number().int().min(200).max(10000).optional(),
+});
 
 export const messageSchema = z.object({
   content: z.string().max(60000),

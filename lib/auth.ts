@@ -1,6 +1,6 @@
 import { randomBytes, scrypt as scryptCb, timingSafeEqual, createHash } from "node:crypto";
 import { promisify } from "node:util";
-import { withSystem } from "./db";
+import { withSystem, type Queryable } from "./db";
 import { AppError } from "./errors";
 
 const scrypt = promisify(scryptCb) as (
@@ -44,7 +44,7 @@ export async function verifyPassword(password: string, stored: string): Promise<
   }
 }
 
-function hashToken(token: string): string {
+export function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
 
@@ -56,18 +56,21 @@ export function newInvitationToken(): string {
   return randomBytes(24).toString("base64url");
 }
 
-/** Creates a server-side session row and returns the opaque cookie token. */
-export async function createSession(userId: string, userAgent?: string): Promise<string> {
+/** Inserts a session row using an existing transaction/queryable and returns the opaque cookie token. */
+export async function insertSession(q: Queryable, userId: string, userAgent?: string): Promise<string> {
   const token = newSessionToken();
   const expires = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);
-  await withSystem(async (q) => {
-    await q.query(
-      `insert into sessions(user_id, token_hash, expires_at, user_agent)
-       values ($1, $2, $3, $4)`,
-      [userId, hashToken(token), expires, (userAgent || "").slice(0, 300) || null]
-    );
-  });
+  await q.query(
+    `insert into sessions(user_id, token_hash, expires_at, user_agent)
+     values ($1, $2, $3, $4)`,
+    [userId, hashToken(token), expires, (userAgent || "").slice(0, 300) || null]
+  );
   return token;
+}
+
+/** Creates a server-side session row and returns the opaque cookie token. */
+export async function createSession(userId: string, userAgent?: string): Promise<string> {
+  return withSystem((q) => insertSession(q, userId, userAgent));
 }
 
 export async function getSessionUserByToken(token: string | undefined | null): Promise<SessionUser | null> {

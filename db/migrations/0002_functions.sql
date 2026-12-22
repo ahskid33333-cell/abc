@@ -137,13 +137,19 @@ begin
   select * into v_assign from assignments where event_id = p_event and giver_id = v_part.id;
   if v_assign.id is not null and v_ev.status in ('ASSIGNED','MESSAGE_SUBMISSION','READY_FOR_DELIVERY','DELIVERED','COMPLETED') then
     select * into v_recipient from participants where id = v_assign.recipient_id;
-    select * into v_msg from messages where assignment_id = v_assign.id;
+    if v_recipient.id is null or v_recipient.status <> 'REGISTERED' then
+      -- the recipient withdrew: assignments are stale and must be recovered by the organiser
+      v_assign.id := null;
+    else
+      select * into v_msg from messages where assignment_id = v_assign.id;
+    end if;
   end if;
 
   select exists(select 1 from assignments where event_id = p_event and recipient_id = v_part.id) into v_assigned_to_me;
   select * into v_del from deliveries where event_id = p_event and recipient_participant_id = v_part.id and delivery_status = 'DELIVERED';
 
   v_locked := v_ev.status not in ('ASSIGNED','MESSAGE_SUBMISSION')
+              or v_assign.id is null
               or now() >= v_ev.submission_deadline
               or coalesce(v_msg.status, 'DRAFT') = 'SUBMITTED';
 
@@ -200,6 +206,9 @@ begin
   if not found then raise exception 'NOT_A_PARTICIPANT'; end if;
   select * into v_assign from assignments where event_id = p_event and giver_id = v_part.id;
   if not found then raise exception 'NOT_ASSIGNED'; end if;
+  if not exists (select 1 from participants where id = v_assign.recipient_id and status = 'REGISTERED') then
+    raise exception 'ASSIGNMENTS_STALE';
+  end if;
 
   -- Normalise line endings, limit size
   v_clean := replace(replace(coalesce(p_content, ''), E'\r\n', E'\n'), E'\r', E'\n');
@@ -479,14 +488,18 @@ language sql stable security definer set search_path = public as $$
   ) s
 $$;
 
-create or replace function fn_mark_delivery_email(p_delivery uuid, p_status text, p_provider_id text, p_error text) returns void
-language sql security definer set search_path = public as $$
+create or replace function fn_mark_delivery_email(p_delivery uuid, p_status text, p_provider_id text, p_error text) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare v_count integer;
+begin
   update deliveries
      set email_status = p_status,
          email_sent_at = case when p_status = 'SENT' then now() else null end,
          email_error = case when p_status = 'SENT' then null else left(coalesce(p_error, 'unknown'), 500) end
-   where id = p_delivery and email_status = 'NOT_SENT'
-$$;
+   where id = p_delivery and email_status = 'NOT_SENT';
+  get diagnostics v_count = row_count;
+  return v_count > 0;
+end $$;
 
 create or replace function fn_tick_events() returns jsonb
 language plpgsql security definer set search_path = public as $$
