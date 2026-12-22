@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { jsonOk, jsonError, assertSameOrigin, readJson } from "@/lib/api";
 import { signupSchema, firstIssue, normalizeEmail } from "@/lib/validation";
 import { AppError, toAppError } from "@/lib/errors";
-import { findUserByEmailNormalized, insertUser, insertSession } from "@/lib/auth";
+import { findUserByEmailNormalized, insertUser, createSession } from "@/lib/auth";
 import { SESSION_COOKIE } from "@/lib/auth";
 import { sessionCookieOptions } from "@/lib/session";
 import { rateLimit } from "@/lib/ratelimit";
