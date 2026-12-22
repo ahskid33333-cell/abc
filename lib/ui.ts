@@ -16,6 +16,30 @@ export const TONE_CLASSES: Record<Tone, string> = {
   mist: "bg-beige text-mist-600",
 };
 
+export const STATUS_LABELS: Record<EventStatus, string> = {
+  DRAFT: "Draft",
+  REGISTRATION_OPEN: "Registration open",
+  REGISTRATION_CLOSED: "Registration closed",
+  ASSIGNED: "Names drawn",
+  MESSAGE_SUBMISSION: "Letters in progress",
+  READY_FOR_DELIVERY: "Ready to deliver",
+  DELIVERED: "Letters delivered",
+  COMPLETED: "Completed",
+  CANCELLED: "Cancelled",
+};
+
+export const STATUS_DESCRIPTIONS: Record<EventStatus, string> = {
+  DRAFT: "Not visible to anyone yet. Registration hasn't opened.",
+  REGISTRATION_OPEN: "Friends can join with the invitation link.",
+  REGISTRATION_CLOSED: "Registration is closed. Names can now be drawn.",
+  ASSIGNED: "Everyone has a recipient. Letters haven't been written yet.",
+  MESSAGE_SUBMISSION: "People are writing their letters.",
+  READY_FOR_DELIVERY: "The deadline has passed. Letters are waiting to be delivered.",
+  DELIVERED: "Letters have arrived in everyone's dashboard.",
+  COMPLETED: "This event is finished.",
+  CANCELLED: "This event was cancelled.",
+};
+
 export const STATUS_TONES: Record<EventStatus, Tone> = {
   DRAFT: "mist",
   REGISTRATION_OPEN: "lavender",
