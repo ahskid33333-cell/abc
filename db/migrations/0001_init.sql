@@ -226,7 +226,7 @@ $$;
 
 create or replace function app_is_event_participant(p_event uuid) returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists(select 1 from participants p where p.event_id = p_event and p.user_id = app_uid())
+  select exists(select 1 from participants p where p.event_id = p_event and p.user_id = app_uid() and p.status = 'REGISTERED')
 $$;
 
 create or replace function app_my_participant_id(p_event uuid) returns uuid
